@@ -1,0 +1,2 @@
+# Domain Entities Layer (Clean Architecture)
+# Contains core business domain entities, objects, and domain rules. Independent of frameworks.

@@ -1,0 +1,2 @@
+# Infrastructure Layer (Clean Architecture)
+# Implements database persistence (PostgreSQL/PostGIS), caching (Redis), messaging queues, and HTTP adapters.

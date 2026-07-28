@@ -1,0 +1,2 @@
+# API / Delivery / Presentation Layer (Clean Architecture)
+# FastAPI routers, controllers, request schemas, and dependency injection wrappers.

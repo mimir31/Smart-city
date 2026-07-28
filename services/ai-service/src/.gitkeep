@@ -1,0 +1,2 @@
+# AI Service Modules
+# Contains YOLOv8 inference engine, OpenCV video stream pipeline, vehicle counter, and microservice REST/WebSocket API endpoints.

@@ -1,0 +1,2 @@
+# Dynamic Routing Service Modules
+# NetworkX graph representation of road networks, dynamic edge-weight updating from real-time speed data, A*/Dijkstra algorithms.

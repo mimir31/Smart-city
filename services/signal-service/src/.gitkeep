@@ -1,0 +1,2 @@
+# Traffic Signal Control Service Modules
+# Signal state machines, fixed-time, actuated, green wave, and RL-based adaptive traffic light timing algorithms.

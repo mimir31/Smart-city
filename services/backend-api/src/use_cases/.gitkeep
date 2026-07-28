@@ -1,0 +1,2 @@
+# Application Use Cases Layer (Clean Architecture)
+# Implements application business workflows (e.g. traffic analysis, signal override execution).

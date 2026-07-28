@@ -1,0 +1,133 @@
+version: '3.8'
+
+services:
+  # ---------------------------------------------------------------------------
+  # Database Layer
+  # ---------------------------------------------------------------------------
+  postgres:
+    image: postgis/postgis:15-3.3
+    container_name: smart_city_postgres
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-smart_city_traffic}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres_password_secure_change_me}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres_user} -d ${POSTGRES_DB:-smart_city_traffic}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: smart_city_redis
+    restart: always
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------------------------------------------------------
+  # Backend Microservices (Clean Architecture)
+  # ---------------------------------------------------------------------------
+  backend-api:
+    build:
+      context: ./services/backend-api
+      dockerfile: Dockerfile
+    container_name: smart_city_backend_api
+    restart: always
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    environment:
+      - DATABASE_URL=${DATABASE_URL:-postgresql://postgres_user:postgres_password_secure_change_me@postgres:5432/smart_city_traffic}
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
+      - AI_SERVICE_URL=http://ai-service:8001
+      - SIMULATION_SERVICE_URL=http://simulation-service:8002
+      - ROUTING_SERVICE_URL=http://routing-service:8003
+      - SIGNAL_SERVICE_URL=http://signal-service:8004
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  ai-service:
+    build:
+      context: ./services/ai-service
+      dockerfile: Dockerfile
+    container_name: smart_city_ai_service
+    restart: always
+    ports:
+      - "${AI_SERVICE_PORT:-8001}:8001"
+    environment:
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
+      - YOLO_MODEL_PATH=${YOLO_MODEL_PATH:-models/yolov8n.pt}
+    depends_on:
+      - redis
+
+  simulation-service:
+    build:
+      context: ./services/simulation-service
+      dockerfile: Dockerfile
+    container_name: smart_city_simulation_service
+    restart: always
+    ports:
+      - "${SIMULATION_SERVICE_PORT:-8002}:8002"
+    environment:
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
+      - SUMO_HOME=/usr/share/sumo
+    depends_on:
+      - redis
+
+  routing-service:
+    build:
+      context: ./services/routing-service
+      dockerfile: Dockerfile
+    container_name: smart_city_routing_service
+    restart: always
+    ports:
+      - "${ROUTING_SERVICE_PORT:-8003}:8003"
+    environment:
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
+    depends_on:
+      - redis
+
+  signal-service:
+    build:
+      context: ./services/signal-service
+      dockerfile: Dockerfile
+    container_name: smart_city_signal_service
+    restart: always
+    ports:
+      - "${SIGNAL_SERVICE_PORT:-8004}:8004"
+    environment:
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
+    depends_on:
+      - redis
+
+  # ---------------------------------------------------------------------------
+  # Frontend Application (React + Vite + TailwindCSS + Leaflet)
+  # ---------------------------------------------------------------------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: smart_city_frontend
+    restart: always
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend-api
+
+volumes:
+  postgres_data:
+  redis_data:

@@ -1,0 +1,2 @@
+# Shared Schemas & DTO Definitions
+# Shared Pydantic / JSON schema definitions exchanged across microservices.

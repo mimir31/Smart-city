@@ -1,0 +1,10 @@
+# Frontend Component-based Architecture Source Directory
+# Structure:
+# - src/components/ : Generic UI primitives and shared layout components
+# - src/features/   : Domain feature modules (map overlays, SUMO simulation control, camera feeds, traffic analytics)
+# - src/hooks/      : Custom React hooks (WebSockets, map controls, polling)
+# - src/services/   : API clients (Axios/Fetch), WebSockets, SSE streams
+# - src/store/      : Global state management (Zustand)
+# - src/types/      : Shared TypeScript type declarations
+# - src/utils/      : Utility functions and GIS coordinate transformations
+# - src/pages/      : Dashboard views & route components
